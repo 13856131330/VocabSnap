@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "VocabSnap",
+  "version": "1.0.0",
+  "description": "Select text on any webpage, translate with DeepSeek LLM, and save vocabulary for spaced-repetition review.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_end"
+    }
+  ],
+  "options_page": "options.html",
+  "action": {
+    "default_title": "VocabSnap - Click to open vocabulary review",
+    "default_icon": {
+      "16": "icons/icon16.svg",
+      "48": "icons/icon48.svg",
+      "128": "icons/icon128.svg"
+    }
+  },
+  "commands": {
+    "open-vocab": {
+      "suggested_key": {
+        "default": "Alt+V"
+      },
+      "description": "Open vocabulary review"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.svg",
+    "48": "icons/icon48.svg",
+    "128": "icons/icon128.svg"
+  }
+}

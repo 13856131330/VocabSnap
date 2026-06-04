@@ -1,0 +1,15 @@
+{
+  "name": "vocabsnap",
+  "version": "1.0.0",
+  "description": "Select text on any webpage, translate with DeepSeek LLM, and save vocabulary for spaced-repetition review.",
+  "scripts": {
+    "start": "node server/server.js",
+    "setup": "node scripts/setup.js",
+    "dev": "node --watch server/server.js"
+  },
+  "keywords": ["chrome", "extension", "translator", "vocabulary", "deepseek", "spaced-repetition"],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

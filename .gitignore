@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+
+# Data (user-specific)
+server/data/*.json
+server/data/*.md
+server/data/*.csv
+
+# Logs
+*.log
+
+# macOS
+.DS_Store
+
+# Debug
+.dbg/
+
+# IDE
+.vscode/
+.idea/

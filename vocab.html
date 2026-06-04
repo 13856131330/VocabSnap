@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VocabSnap - Vocabulary Review</title>
+  <link rel="stylesheet" href="vocab.css">
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div class="hero-main">
+        <div class="hero-copy">
+          <span class="hero-kicker">Vocabulary Review Desk</span>
+          <h1>Vocabulary Review</h1>
+          <p class="hero-text">Recall first, then reveal. Keep challenging the words you don't know, and space out the ones you've mastered.</p>
+        </div>
+        <div class="hero-actions">
+          <span class="word-count" id="wordCount">0 words</span>
+          <button class="btn btn-secondary" id="exportBtn" title="Export as CSV">Export</button>
+          <button class="btn btn-icon" id="settingsBtn" title="Settings">Settings</button>
+        </div>
+      </div>
+
+      <div class="hero-stats" id="heroStats">
+        <article class="stat-card">
+          <span class="stat-label">Due</span>
+          <strong class="stat-value" id="dueCount">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Completed</span>
+          <strong class="stat-value" id="completedCount">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Difficult</span>
+          <strong class="stat-value" id="hardCount">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Mastery</span>
+          <strong class="stat-value" id="masteryRate">0%</strong>
+        </article>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>Preparing review cards...</p>
+      </div>
+
+      <div class="error-box" id="errorBox" style="display:none;">
+        <p class="error-icon">⚠️</p>
+        <p class="error-text" id="errorText"></p>
+        <p class="error-hint">Make sure the local server is running: <code>npm start</code></p>
+        <button class="btn btn-primary" id="retryBtn">Retry</button>
+      </div>
+
+      <div class="empty" id="emptyState" style="display:none;">
+        <p class="empty-icon">📚</p>
+        <p class="empty-title">Your vocabulary is empty</p>
+        <p class="empty-text">Select English words on any webpage and save them. Review cards will be generated automatically.</p>
+      </div>
+
+      <section class="review-layout" id="reviewLayout" style="display:none;">
+        <section class="review-panel">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Current Card</span>
+              <h2>Current Review</h2>
+            </div>
+            <p class="section-note" id="reviewHint">Try to recall the meaning first, then reveal the answer.</p>
+          </div>
+
+          <article class="review-card" id="reviewCard"></article>
+
+          <div class="progress-panel">
+            <div class="progress-row">
+              <span>Today's progress</span>
+              <span id="progressText">0 / 0</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="sessionCorrect">Correct: 0</span>
+              <span id="sessionWrong">Wrong: 0</span>
+              <span id="queueStatus">No words due</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="sidebar-panel">
+          <div class="section-head compact">
+            <div>
+              <span class="section-kicker">Focus Queue</span>
+              <h2>Translator</h2>
+            </div>
+          </div>
+
+          <section class="translator-panel">
+            <div class="translator-mode" id="translatorMode">Waiting for input</div>
+
+            <label class="translator-input-wrap" for="translatorInput">
+              <span class="translator-label">Text to translate</span>
+              <textarea id="translatorInput" placeholder="e.g. starkly or The policy shift will take effect next month."></textarea>
+            </label>
+
+            <div class="translator-actions">
+              <button class="btn btn-primary translator-submit" id="translatorSubmit" type="button">Translate</button>
+              <button class="btn btn-secondary translator-clear" id="translatorClear" type="button">Clear</button>
+            </div>
+
+            <div class="translator-tips">
+              <span>Enter for new line</span>
+              <span>Cmd/Ctrl + Enter to translate</span>
+            </div>
+
+            <article class="translator-result-card" id="translatorResultCard">
+              <div class="translator-result-head">
+                <div>
+                  <span class="translator-result-kicker">Translator Output</span>
+                  <h3 id="translatorResultTitle">Waiting</h3>
+                </div>
+                <span class="translator-result-badge" id="translatorResultBadge">Ready</span>
+              </div>
+
+              <div class="translator-result-body" id="translatorResultBody">
+                <div class="translator-empty-state">
+                  <strong>Try translating a word or sentence</strong>
+                  <span>Results will appear here. Words and phrases can be added to your vocabulary with one click.</span>
+                </div>
+              </div>
+
+              <div class="translator-status" id="translatorStatus" style="display:none;"></div>
+
+              <div class="translator-save-row">
+                <button class="btn btn-secondary translator-save" id="translatorSave" type="button" disabled>Add to vocabulary</button>
+              </div>
+            </article>
+          </section>
+        </aside>
+      </section>
+
+      <section class="library-panel" id="libraryPanel" style="display:none;">
+        <div class="section-head library-head">
+          <div>
+            <span class="section-kicker">Word Library</span>
+            <h2>Word Library</h2>
+          </div>
+          <p class="section-note">Search below won't interrupt the review above.</p>
+        </div>
+
+        <div class="library-toolbar">
+          <div class="filter-chips" id="filterChips">
+            <button class="chip active" data-filter="all" type="button">All</button>
+            <button class="chip" data-filter="due" type="button">Due</button>
+            <button class="chip" data-filter="hard" type="button">Difficult</button>
+            <button class="chip" data-filter="new" type="button">New</button>
+            <button class="chip" data-filter="mastered" type="button">Mastered</button>
+          </div>
+
+          <div class="search-bar">
+            <div class="search-inner">
+              <span class="search-icon">⌕</span>
+              <input type="text" id="searchInput" placeholder="Search words, definitions, or sources...">
+              <button class="btn btn-clear" id="clearSearch" type="button" style="display:none;">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty" id="noReviewState" style="display:none;">
+          <p class="empty-icon">🌿</p>
+          <p class="empty-title">No words due for review</p>
+          <p class="empty-text">The queue is clear. Come back later to review difficult words, or keep adding new ones.</p>
+        </div>
+
+        <div class="empty" id="noResults" style="display:none;">
+          <p class="empty-icon">🔎</p>
+          <p class="empty-title">No matching results</p>
+          <p class="empty-text">Try a different keyword or switch filters to see other words.</p>
+        </div>
+
+        <div class="word-list" id="wordList"></div>
+        <div class="library-pagination" id="libraryPagination" style="display:none;">
+          <div class="pagination-info" id="paginationInfo"></div>
+          <div class="pagination-controls" id="paginationControls"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>VocabSnap &mdash; <a href="https://github.com" target="_blank">Open Source</a></p>
+    </footer>
+  </div>
+
+  <script src="vocab.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,313 @@
+/* ========================================
+   划词翻译 - Content Script Styles
+   所有类名使用 dict- 前缀避免冲突
+   ======================================== */
+
+/* 翻译按钮 */
+.dict-translate-btn {
+  all: initial;
+  position: absolute;
+  z-index: 2147483646;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #a8bbb4, #8da39c);
+  border: 1px solid rgba(47, 64, 59, 0.24);
+  box-shadow: 0 10px 20px rgba(45, 61, 57, 0.18), 0 2px 6px rgba(45, 61, 57, 0.1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #18302a;
+}
+
+.dict-translate-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 22px rgba(45, 61, 57, 0.22), 0 3px 8px rgba(45, 61, 57, 0.12);
+  background: linear-gradient(135deg, #b4c4be, #93a9a2);
+}
+
+.dict-translate-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.dict-translate-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* 翻译弹窗容器 */
+.dict-popup {
+  all: initial;
+  position: absolute;
+  z-index: 2147483647;
+  width: 380px;
+  max-height: 500px;
+  background: #f4f3ee;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(29, 40, 37, 0.22), 0 0 0 1px rgba(39, 56, 51, 0.08);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #1f2b28;
+  overflow: hidden;
+  animation: dict-fadeIn 0.25s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 弹窗头部 */
+.dict-header {
+  background: linear-gradient(135deg, #4d6a67, #6c8581);
+  color: #f7f8f6;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: move;
+  user-select: none;
+}
+
+.dict-header-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.dict-header-close {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background 0.2s;
+  padding: 0;
+  line-height: 1;
+}
+
+.dict-header-close:hover {
+  background: rgba(247, 248, 246, 0.18);
+}
+
+/* 翻译内容区 */
+.dict-content {
+  padding: 18px;
+  max-height: 350px;
+  overflow-y: auto;
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.dict-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dict-content::-webkit-scrollbar-thumb {
+  background: #ddd;
+  border-radius: 3px;
+}
+
+/* 翻译结果 */
+.dict-translation {
+  font-size: 15px;
+  color: #22312e;
+  line-height: 1.8;
+  word-break: break-word;
+}
+
+.dict-translation .phonetic {
+  color: #58756d;
+  font-size: 13px;
+  font-style: italic;
+}
+
+.dict-translation .pos {
+  display: inline-block;
+  background: linear-gradient(135deg, #dde8e2, #e8ede7);
+  color: #4f6a64;
+  padding: 1px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 2px 0;
+}
+
+.dict-translation .defs {
+  margin: 8px 0;
+  padding-left: 0;
+}
+
+.dict-translation .def-item {
+  padding: 3px 0;
+  color: #31403c;
+  list-style: none;
+}
+
+.dict-translation .def-item::before {
+  content: "•";
+  color: #5f7b74;
+  font-weight: bold;
+  margin-right: 8px;
+}
+
+.dict-translation .examples {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #dde3de;
+}
+
+.dict-translation .example {
+  font-size: 13px;
+  color: #53645f;
+  padding: 4px 0;
+  line-height: 1.6;
+}
+
+.dict-translation .example-trans {
+  color: #75837e;
+  font-size: 12px;
+}
+
+/* 操作栏 */
+.dict-actions {
+  padding: 12px 18px;
+  border-top: 1px solid #e0e4df;
+  display: flex;
+  gap: 8px;
+}
+
+.dict-btn {
+  all: initial;
+  flex: 1;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  display: inline-block;
+  letter-spacing: 0.3px;
+}
+
+.dict-btn-save {
+  background: linear-gradient(135deg, #5a7872, #738d88);
+  color: #f7f8f6;
+  border: none;
+}
+
+.dict-btn-save:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(72, 98, 92, 0.26);
+}
+
+.dict-btn-save.saved {
+  background: linear-gradient(135deg, #43e97b, #38f9d7);
+  pointer-events: none;
+}
+
+.dict-btn-save.muted {
+  background: #dde4de;
+  color: #667772;
+  border: 1px solid #c7d0c9;
+}
+
+.dict-btn-close {
+  background: #e8ebe6;
+  color: #55645f;
+  border: 1px solid #d4dad4;
+}
+
+.dict-btn-close:hover {
+  background: #dde2dc;
+}
+
+/* 状态指示 */
+.dict-status {
+  padding: 8px 18px;
+  font-size: 12px;
+  color: #6d7a75;
+  text-align: center;
+  border-top: 1px solid #e6e8e3;
+}
+
+.dict-status.error {
+  color: #e74c3c;
+  background: #f8ece8;
+}
+
+.dict-status.success {
+  color: #27ae60;
+}
+
+.dict-mode-note {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #e3e8e3;
+  color: #5c706a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.dict-sentence-result {
+  font-size: 16px;
+  line-height: 1.9;
+  color: #24322f;
+  white-space: pre-wrap;
+}
+
+/* 加载动画 */
+.dict-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  gap: 14px;
+}
+
+.dict-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #dce3de;
+  border-top-color: #617b75;
+  border-radius: 50%;
+  animation: dict-spin 0.8s linear infinite;
+}
+
+.dict-loading-text {
+  font-size: 13px;
+  color: #6c7a75;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* 动画 */
+@keyframes dict-fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dict-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 拖拽时禁用文字选择 */
+.dict-dragging * {
+  user-select: none !important;
+  pointer-events: none !important;
+}
